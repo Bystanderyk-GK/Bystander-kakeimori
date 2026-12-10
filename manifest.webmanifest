@@ -1,6 +1,6 @@
 {
- "name": "家計簿",
- "short_name": "家計簿",
+ "name": "家計守",
+ "short_name": "家計守",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

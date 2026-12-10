@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#2b4a8b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="家計簿">
+<meta name="apple-mobile-web-app-title" content="家計守">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>家計簿</title>
+<title>家計守</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#f2f4f8;--card:#fff;--ink:#1a2233;--mut:#667089;--line:#d9dee8;--ac:#2b4a8b;--acf:#fff;--neg:#b3382c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -214,7 +214,7 @@ if(t.dataset.fdel!==undefined){S.fixed.splice(+t.dataset.fdel,1);save();renderSe
 else if(t.id==='fadd'){S.fixed.push({n:'新しい項目',a:0,on:true});save();renderSet()}
 else if(t.dataset.pdel!==undefined){const id=S.pays[+t.dataset.pdel].id;S.pays.splice(+t.dataset.pdel,1);if(pay===id)pay='';save();renderSet()}
 else if(t.id==='padd'){S.pays.push({id:'p'+Date.now().toString(36),n:'新しい支払い方法',t:'card'});save();renderSet()}
-else if(t.id==='bkf'){saveBlob('家計簿バックアップ_'+todayS+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}))}
+else if(t.id==='bkf'){saveBlob('家計守バックアップ_'+todayS+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}))}
 else if(t.id==='hoff'){const n0=S.entries.length;S.entries=S.entries.filter(x=>!String(x.id).startsWith('h2024-'));save();$('#hm').textContent=(n0-S.entries.length)+'件を取り消しました。'}
 else if(t.id==='hon'){S.hm=[];autoImp2();$('#hm').textContent='反映しました。'}
 else if(t.id==='impb'){const D=impData(),have=new Set(S.entries.map(x=>x.id));let n=0;D.forEach(r=>{if(!have.has(r[5])){S.entries.push({id:r[5],d:r[0],c:r[1],n:r[2],a:r[3],e:r[4],p:''});n++}});save();$('#impm').textContent=n+'件を取り込みました。'+(D.length-n?'（取り込み済みの'+(D.length-n)+'件は除きました）':'')+'入力画面で月を切り替えて確認できます。'}
@@ -304,7 +304,7 @@ let cv;try{cv=await html2canvas(el,{scale:2,backgroundColor:'#fff'})}finally{el.
 const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
 let w=186,h=cv.height*w/cv.width;if(h>273){h=273;w=cv.width*h/cv.height}
 pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',12,12,w,h);
-await dl.save({filename:'家計簿_'+ym+'.pdf',data:pdf.output('blob')});ps('保存しました。保存したPDFを開いて印刷してください。')}
+await dl.save({filename:'家計守_'+ym+'.pdf',data:pdf.output('blob')});ps('保存しました。保存したPDFを開いて印刷してください。')}
 catch(x){ps(x&&x.code==='declined'?'':'PDFを作成できませんでした。少し待ってからもう一度お試しください。')}
 b.disabled=false;b.textContent=t}
 function curList(){const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)),q=nz($('#q').value||'').trim();return{q,es:S.entries.filter(e=>q?nz(e.n+' '+(pn(e.p)||'')).includes(q):e.d.startsWith(ym))}}
