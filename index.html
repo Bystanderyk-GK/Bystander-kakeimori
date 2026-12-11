@@ -60,6 +60,7 @@ th{font-size:12px;color:var(--mut);font-weight:500}
 .fx{display:grid;grid-template-columns:1fr 92px 28px 32px;gap:6px;margin-bottom:6px;align-items:center}
 .fx input[type=checkbox]{width:22px;height:22px;padding:0}
 .fx button{border:0;background:none;color:var(--mut);font:inherit}
+.fx button:disabled{opacity:.25}
 textarea{width:100%;box-sizing:border-box;height:90px;font:12px/1.4 monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:11}
 .tabs button{flex:1;padding:14px 0;border:0;background:none;color:var(--mut);font:inherit;font-weight:700}
@@ -106,17 +107,20 @@ input{border:0;padding:0;background:none;width:auto;text-align:left}
 <nav class="tabs"><button data-t="in">入力</button><button data-t="mo">月計</button><button data-t="se">設定</button></nav>
 <script>
 const KEY='kakeibo-v1';
-const CATS=[['食','食材費',0],['外','外食等費',0],['菓','菓子代',0],['日','日用品費',0],['際','交際費',0],['通','交通・通信費',0],['イ','イベント費',0],['衣','衣料品',0],['他','その他',0]];
+const CAT0=[['食','食材費',0],['外','外食等費',0],['菓','菓子代',0],['日','日用品費',0],['際','交際費',0],['通','交通・通信費',0],['イ','イベント費',0],['衣','衣料品',0],['他','その他',0]];
+let CATS=CAT0.map(c=>c.slice());
 const FIXED=[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yen=n=>Math.round(n).toLocaleString('ja-JP');
 const pad=n=>String(n).padStart(2,'0');
 const t0=new Date(),todayS=t0.getFullYear()+'-'+pad(t0.getMonth()+1)+'-'+pad(t0.getDate());
-function def(){return{entries:[],budgets:Object.fromEntries(CATS.map(c=>[c[0],c[2]])),fixed:FIXED.map(f=>({n:f[0],a:f[1],on:!!f[2]})),months:{},pays:[{id:'p1',n:'現金',t:'cash'},{id:'p2',n:'クレジットカード',t:'card'},{id:'p3',n:'バーコード決済',t:'code'},{id:'p4',n:'商品券',t:'gift'}],gv:1}}
+function def(){return{entries:[],cats:CAT0.map(c=>[c[0],c[1]]),budgets:Object.fromEntries(CAT0.map(c=>[c[0],c[2]])),fixed:FIXED.map(f=>({n:f[0],a:f[1],on:!!f[2]})),months:{},pays:[{id:'p1',n:'現金',t:'cash'},{id:'p2',n:'クレジットカード',t:'card'},{id:'p3',n:'バーコード決済',t:'code'},{id:'p4',n:'商品券',t:'gift'}],gv:1}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.entries)){const s=Object.assign(def(),o);if(!o.gv&&!s.pays.some(p=>p.t==='gift'))s.pays.push({id:'p4',n:'商品券',t:'gift'});s.gv=1;return s}}}catch(e){}return def()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load(),ym=todayS.slice(0,7),tab='in',cat='',date=todayS;
+function syncCats(){if(!Array.isArray(S.cats)||!S.cats.length)S.cats=CAT0.map(c=>[c[0],c[1]]);CATS=S.cats.map(c=>[c[0],c[1],S.budgets[c[0]]||0]);if(cat&&!CATS.some(c=>c[0]===cat))cat=''}
+syncCats();
 function calc(s){s=(s||'').normalize('NFKC').replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/[,\s]/g,'');
 if(!s||!/^[0-9+\-*/().]+$/.test(s))return null;let i=0;
 const num=()=>{const m=/^\d*\.?\d+/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
@@ -162,7 +166,7 @@ const prow=['cash','card','code','gift',''].filter(t=>tt[t]).map(t=>{const ks=tt
 $('#v-mo').innerHTML=`<div class="card"><h2>${title()} 収支</h2>
 <div class="row"><label class="mut">月の予算（区分予算の合計）<input value="${yen(sb)}" readonly></label><label class="mut">先月残高<input data-m="c" inputmode="numeric" value="${m.c||''}" placeholder="0"></label></div>
 <div class="sum"><span>固定費計</span><b>${yen(fx)}</b><span>変動費計</span><b>${yen(vr)}</b><span>支出合計</span><b>${yen(tot)}</b><span>変動費の残り（予算＋先月残高−変動費）</span><b class="${rest<0?'neg':''}">${yen(rest)}</b><span>固定費込みの残り（予算＋先月残高−支出合計）</span><b class="${rest2<0?'neg':''}">${yen(rest2)}</b></div></div>
-<div class="card"><h2>区分ごとの支出</h2><table><tr><th>区分<th>実績<th>予算<th>残</tr>${CATS.map(c=>{const b=S.budgets[c[0]]||0,r=b-by[c[0]];return `<tr><td>${c[0]}　${c[1]}<td>${yen(by[c[0]])}<td>${yen(b)}<td class="${r<0?'neg':''}">${yen(r)}</tr>`}).join('')}<tr><td><b>合計</b><td><b>${yen(vr)}</b><td><b>${yen(sb)}</b><td class="${sb-vr<0?'neg':''}"><b>${yen(sb-vr)}</b></tr></table></div>
+<div class="card"><h2>区分ごとの支出</h2><table><tr><th>区分<th>実績<th>予算<th>残</tr>${CATS.map(c=>{const b=S.budgets[c[0]]||0,r=b-by[c[0]];return `<tr><td>${c[0]}　${c[1]}<td>${yen(by[c[0]])}<td>${yen(b)}<td class="${r<0?'neg':''}">${yen(r)}</tr>`}).join('')}${Object.keys(by).filter(k=>!CATS.some(c=>c[0]===k)).map(k=>`<tr><td>${esc(k)}　（未登録の区分）<td>${yen(by[k])}<td>0<td class="neg">${yen(-by[k])}</tr>`).join('')}<tr><td><b>合計</b><td><b>${yen(vr)}</b><td><b>${yen(sb)}</b><td class="${sb-vr<0?'neg':''}"><b>${yen(sb-vr)}</b></tr></table></div>
 <div class="card"><h2>支払い方法ごとの支出</h2><table>${prow||'<tr><td class="mut">記録なし</tr>'}</table></div>
 <div class="card"><h2>固定費</h2><table>${S.fixed.map(f=>`<tr class="${f.on?'':'mut'}"><td>${esc(f.n)}${f.on?'':'（計外）'}<td>${yen(f.a)}</tr>`).join('')}</table></div>
 <button class="primary noprint" id="pdf" ${dl?'':'hidden'}>この月を1枚のPDFで保存</button><button class="sec noprint" id="print" style="width:100%;margin-top:8px">ブラウザで印刷</button><div id="ps" class="mut noprint" style="margin-top:6px"></div>`}
@@ -170,17 +174,25 @@ function imp2Data(){try{return JSON.parse($('#imp2').textContent)}catch(e){retur
 function imp2Card(){const H=imp2Data();if(!H.length)return'';const ms=[...new Set(H.map(r=>+r[0].slice(5,7)))].join('・');
 return `<div class="card"><h2>手書きノートの取り込み</h2><div class="mut" style="margin-bottom:8px">令和6年（2024年）${ms}月の記録${H.length}件。ページを開くと自動で反映されます。</div><div class="row"><button class="sec" id="hon">再取り込み</button><button class="sec" id="hoff">取り消す</button></div><div id="hm" class="mut" style="margin-top:6px"></div></div>`}
 function impData(){try{return JSON.parse($('#imp').textContent)}catch(e){return[]}}
+function catCode(i,v){v=v.trim();const old=S.cats[i][0];if(!v||v.length>2||S.cats.some((c,j)=>j!==i&&c[0]===v)){renderSet();const m=$('#cm');if(m)m.textContent='記号は1〜2文字で、他の区分と重ならないようにしてください。';return}
+if(v===old)return;S.cats[i][0]=v;S.entries.forEach(e=>{if(e.c===old)e.c=v});if(old in S.budgets){S.budgets[v]=S.budgets[old];delete S.budgets[old]}if(cat===old)cat=v;save();renderSet();const m=$('#cm');if(m)m.textContent='記号を「'+old+'」から「'+v+'」に変えました。'}
+function catDel(t){const i=+t.dataset.cd;if(S.cats.length<=1){const m=$('#cm');if(m)m.textContent='区分は最低1つ必要です。';return}
+const code=S.cats[i][0],n=S.entries.filter(e=>e.c===code).length,tg=(S.cats.find((c,j)=>j!==i&&c[0]==='他')||S.cats.find((c,j)=>j!==i))[0],m=$('#cm');
+if(n&&!t.dataset.armed){t.dataset.armed=1;t.textContent='移す?';t.style.color='var(--neg)';if(m)m.textContent='「'+code+'」の記録'+n+'件を「'+tg+'」へ移して削除します。もう一度押すと実行します。';setTimeout(()=>{t.dataset.armed='';t.textContent='×';t.style.color=''},4000);return}
+S.entries.forEach(e=>{if(e.c===code)e.c=tg});S.cats.splice(i,1);delete S.budgets[code];save();renderSet();const m2=$('#cm');if(m2)m2.textContent=n?'削除して、'+n+'件を「'+tg+'」へ移しました。':'削除しました。'}
+function catMove(i,d){const j=i+d;if(j<0||j>=S.cats.length)return;const t=S.cats[i];S.cats[i]=S.cats[j];S.cats[j]=t;save();renderSet()}
+function catAdd(){const used=new Set(S.cats.map(c=>c[0])),k=['新','A','B','C','D','E','F','G','H'].find(x=>!used.has(x))||('区'+S.cats.length);S.cats.push([k,'新しい区分']);S.budgets[k]=0;save();renderSet()}
 function renderSet(){
-const ID=impData();$('#v-se').innerHTML=imp2Card()+(ID.length?`<div class="card"><h2>過去データの取り込み</h2><div class="mut" style="margin-bottom:8px">Excelの家計簿（2025年12月〜2026年10月）の記録${ID.length}件を取り込めます。取り込み済みの記録は重複しません。</div><button class="sec" id="impb" style="width:100%">取り込む</button><div id="impm" class="mut" style="margin-top:6px"></div></div>`:'')+`<div class="card"><h2>区分ごとの月予算</h2>${CATS.map(c=>`<div class="fx" style="grid-template-columns:1fr 110px"><span>${c[0]}　${c[1]}</span><input data-b="${c[0]}" inputmode="numeric" value="${S.budgets[c[0]]||0}"></div>`).join('')}</div>
+const ID=impData();$('#v-se').innerHTML=imp2Card()+(ID.length?`<div class="card"><h2>過去データの取り込み</h2><div class="mut" style="margin-bottom:8px">Excelの家計簿（2025年12月〜2026年10月）の記録${ID.length}件を取り込めます。取り込み済みの記録は重複しません。</div><button class="sec" id="impb" style="width:100%">取り込む</button><div id="impm" class="mut" style="margin-top:6px"></div></div>`:'')+`<div class="card"><h2>変動費の区分</h2><div class="mut" style="margin-bottom:8px">記号（1〜2文字）・名前・月の予算を自由に変えられます。記号を変えると、過去の記録もまとめて変わります。</div>${S.cats.map((c,i)=>`<div class="fx" style="grid-template-columns:40px 1fr 72px 100px"><input data-ck="${i}" value="${esc(c[0])}" maxlength="2" style="text-align:center"><input data-cn="${i}" value="${esc(c[1])}"><input data-b="${esc(c[0])}" inputmode="numeric" value="${S.budgets[c[0]]||0}"><span style="display:flex;justify-content:flex-end"><button data-cu="${i}" ${i===0?'disabled':''} aria-label="上へ" style="padding:6px 8px">▲</button><button data-cm="${i}" ${i===S.cats.length-1?'disabled':''} aria-label="下へ" style="padding:6px 8px">▼</button><button data-cd="${i}" aria-label="削除" style="padding:6px 8px">×</button></span></div>`).join('')}<button class="sec" id="cadd">区分を追加</button><div id="cm" class="mut" style="margin-top:6px"></div></div>
 <div class="card"><h2>固定費（チェックした項目を固定費計に含めます）</h2>${S.fixed.map((f,i)=>`<div class="fx"><input data-fn="${i}" value="${esc(f.n)}"><input data-fa="${i}" inputmode="text" value="${f.a}"><input type="checkbox" data-fo="${i}" ${f.on?'checked':''} aria-label="計に含める"><button data-fdel="${i}" aria-label="削除">×</button></div>`).join('')}<button class="sec" id="fadd">固定費を追加</button><div class="mut" style="margin-top:6px">金額は 51000/6 のような式も入力できます。</div></div>
 <div class="card"><h2>支払い方法</h2>${S.pays.map((p,i)=>`<div class="fx" style="grid-template-columns:120px 1fr 32px"><select class="sec" data-pt="${i}">${tyOpt(ty(p))}</select><input data-pn="${i}" list="pcl3" value="${esc(p.n)}"><button data-pdel="${i}" aria-label="削除">×</button></div>`).join('')}<datalist id="pcl3">${[...PRESET.card,...PRESET.code].map(n=>`<option value="${n}">`).join('')}</datalist><button class="sec" id="padd">支払い方法を追加</button><div class="mut" style="margin-top:6px">種類を選び、会社名は候補から選ぶか自由に入力できます。</div></div>
 <div class="card"><h2>バックアップ</h2><div class="mut" style="margin-bottom:8px">データはこの端末の中だけに保存されています。ときどき「ファイルに保存」でバックアップを残してください。</div><textarea id="bk" placeholder="復元するときはここに貼り付け"></textarea><div class="row" style="margin-top:8px"><button class="sec" id="bkc">コピー</button><button class="sec" id="bkr">貼り付けから復元</button></div><div class="row" style="margin-top:8px"><button class="sec" id="bkf">ファイルに保存</button><label class="sec" style="position:relative;overflow:hidden;text-align:center">ファイルから読み込む<input type="file" id="bki" accept=".json,application/json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0"></label></div><div id="bkm" class="mut" style="margin-top:6px"></div></div>`}
 function render(){
-$('#ttl').textContent=title();
+syncCats();$('#ttl').textContent=title();
 document.querySelectorAll('.tabs button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.t===tab)||0);
 document.querySelectorAll('.tabs button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 $('#v-in').hidden=tab!=='in';$('#v-mo').hidden=tab!=='mo';$('#v-se').hidden=tab!=='se';
-if(tab==='in'){renderList();renderPays()}if(tab==='mo')renderMonth();if(tab==='se')renderSet()}
+if(tab==='in'){renderCats();renderList();renderPays()}if(tab==='mo')renderMonth();if(tab==='se')renderSet()}
 function shift(k){const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+k,1);ym=d.getFullYear()+'-'+pad(d.getMonth()+1);date=ym===todayS.slice(0,7)?todayS:ym+'-01';$('#d').value=date;render()}
 $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
 document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button');if(t){tab=t.dataset.t;render();window.scrollTo(0,0)}};
@@ -202,6 +214,8 @@ else{b.dataset.armed=1;b.textContent='削除？';b.style.color='var(--neg)';setT
 $('#v-mo').onchange=e=>{const k=e.target.dataset.m;if(k){S.months[ym]=Object.assign({},S.months[ym],{[k]:+e.target.value||0});save();renderMonth()}};
 $('#v-mo').onclick=e=>{if(e.target.id==='print'){try{window.print()}catch(x){}}else if(e.target.id==='pdf')savePdf()};
 $('#v-se').onchange=e=>{const t=e.target,d=t.dataset;if(t.id==='bki'){impFile(t.files[0]);t.value='';return}
+if(d.ck!==undefined){catCode(+d.ck,t.value);return}
+if(d.cn!==undefined){const nm=t.value.trim();if(nm)S.cats[d.cn][1]=nm;else t.value=S.cats[d.cn][1];save();return}
 if(d.b){S.budgets[d.b]=+t.value||0}
 else if(d.fn!==undefined){S.fixed[d.fn].n=t.value}
 else if(d.fa!==undefined){const v=calc(t.value);S.fixed[d.fa].a=v==null?0:v;t.value=S.fixed[d.fa].a}
@@ -210,7 +224,11 @@ else if(d.pn!==undefined){S.pays[d.pn].n=t.value}
 else if(d.pt!==undefined){S.pays[d.pt].t=t.value}
 save()};
 $('#v-se').onclick=e=>{const t=e.target.closest('button');if(!t)return;
-if(t.dataset.fdel!==undefined){S.fixed.splice(+t.dataset.fdel,1);save();renderSet()}
+if(t.dataset.cu!==undefined){catMove(+t.dataset.cu,-1)}
+else if(t.dataset.cm!==undefined){catMove(+t.dataset.cm,1)}
+else if(t.dataset.cd!==undefined){catDel(t)}
+else if(t.id==='cadd'){catAdd()}
+else if(t.dataset.fdel!==undefined){S.fixed.splice(+t.dataset.fdel,1);save();renderSet()}
 else if(t.id==='fadd'){S.fixed.push({n:'新しい項目',a:0,on:true});save();renderSet()}
 else if(t.dataset.pdel!==undefined){const id=S.pays[+t.dataset.pdel].id;S.pays.splice(+t.dataset.pdel,1);if(pay===id)pay='';save();renderSet()}
 else if(t.id==='padd'){S.pays.push({id:'p'+Date.now().toString(36),n:'新しい支払い方法',t:'card'});save();renderSet()}
@@ -241,7 +259,7 @@ if(!its.length){rs('品目を読み取れませんでした。レシート全体
 const co=String(d.company||'').trim();let py='',nt='';
 if(co){const p=S.pays.find(x=>x.n===co);if(p)py=p.id;else if(d.pay==='card'||d.pay==='code'){py='new';nt=d.pay}}
 if(!py&&d.pay){const p=S.pays.find(x=>ty(x)===d.pay);if(p)py=p.id}
-rc={date:/^\d{4}-\d\d-\d\d$/.test(d.date||'')?d.date:todayS,pay:py,newType:nt,co:co,store:String(d.store||''),items:its.map(i=>({n:String(i.name),a:Math.round(+i.amount),c:CATS.some(c=>c[0]===i.cat)?i.cat:'他',d:/^\d{4}-\d\d-\d\d$/.test(i.d||'')?i.d:'',on:true}))};
+rc={date:/^\d{4}-\d\d-\d\d$/.test(d.date||'')?d.date:todayS,pay:py,newType:nt,co:co,store:String(d.store||''),items:its.map(i=>({n:String(i.name),a:Math.round(+i.amount),c:CATS.some(c=>c[0]===i.cat)?i.cat:(CATS.some(c=>c[0]==='他')?'他':CATS[0][0]),d:/^\d{4}-\d\d-\d\d$/.test(i.d||'')?i.d:'',on:true}))};
 rs('');drawDraft()}
 function regDraft(){const r=rc;let py=r.pay;const L=r.items.filter(i=>i.on&&i.a>0&&i.n.trim());if(!L.length)return;
 if(py==='new'){const p={id:'p'+Date.now().toString(36),n:r.co,t:r.newType};S.pays.push(p);py=p.id}
@@ -273,7 +291,7 @@ function catGuesser(){const m={};S.entries.forEach(e=>{if(!e.n)return;const o=m[
 const kw=[[/ラーメン|定食|丼|寿司|バーガー|ハッピーセット|ドリンクバー|カフェ|コーヒー|ラテ|居酒屋|ランチ|弁当|うどん|そば/,'外'],[/チョコ|クッキー|ポテトチップ|グミ|ラムネ|アイス|ケーキ|キャンディ|ガム|せんべい|ドーナツ|団子|大福|ようかん|スナック|ビスケット/,'菓'],[/ティッシュ|洗剤|シャンプー|歯ブラシ|電池|ゴミ袋|テープ|ファイル|ノート|マスク|スポンジ|ラップ|袋/,'日'],[/ギフトカード|商品券|クオカード|QUO|チャージ|カード/,'他'],[/電車|バス|ICOCA|切符|新幹線/,'通']];
 return n=>{let bk=null;for(const k of keys){if(k===n||(k.length>=3&&n.includes(k))||(n.length>=3&&k.includes(n))){if(!bk||k.length>bk.length)bk=k}}
 if(bk){const o=m[bk];return Object.keys(o).sort((a,b)=>o[b]-o[a])[0]}
-for(const[r,c]of kw)if(r.test(n))return c;return'食'}}
+const ok=c=>CATS.some(x=>x[0]===c)?c:(CATS.some(x=>x[0]==='他')?'他':CATS[0][0]);for(const[r,c]of kw)if(r.test(n))return ok(c);return CATS.some(x=>x[0]==='食')?'食':CATS[0][0]}}
 function parseReceipt(text){const t=String(text).normalize('NFKC'),L=t.split(/\r?\n/).map(s=>s.replace(/[ \t]+/g,' ').trim()).filter(Boolean);
 let date=null;const dm=/(20\d\d)\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})/.exec(t);if(dm){const y=+dm[1],mo=+dm[2],d=+dm[3];if(mo>=1&&mo<=12&&d>=1&&d<=31)date=y+'-'+pad(mo)+'-'+pad(d)}
 const skip=/合計|小計|総計|預り|預かり|お釣|釣銭|お買上|買上|点数|対象|消費税|内税|外税|税込|税率|ポイント|付与|残高|クレジット|カード番号|現金|電子マネー|支払|レジ|担当|責任者|TEL|電話|領収|レシート|登録番号|伝票|No\./;
