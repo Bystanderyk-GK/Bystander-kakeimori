@@ -219,7 +219,7 @@ function renderSet(){
 const ID=impData();$('#v-se').innerHTML=imp2Card()+(ID.length?`<div class="card"><h2>過去データの取り込み</h2><div class="mut" style="margin-bottom:8px">Excelの家計簿（2025年12月〜2026年10月）の記録${ID.length}件を取り込めます。取り込み済みの記録は重複しません。</div><button class="sec" id="impb" style="width:100%">取り込む</button><div id="impm" class="mut" style="margin-top:6px"></div></div>`:'')+`<div class="card"><h2>変動費の区分</h2><div class="mut" style="margin-bottom:8px">記号（1〜2文字）・名前・月の予算を自由に変えられます。記号を変えると、過去の記録もまとめて変わります。</div>${S.cats.map((c,i)=>`<div class="fx" style="grid-template-columns:40px 1fr 72px 100px"><input data-ck="${i}" value="${esc(c[0])}" maxlength="2" style="text-align:center"><input data-cn="${i}" value="${esc(c[1])}"><input data-b="${esc(c[0])}" inputmode="numeric" value="${S.budgets[c[0]]||0}"><span style="display:flex;justify-content:flex-end"><button data-cu="${i}" ${i===0?'disabled':''} aria-label="上へ" style="padding:6px 8px">▲</button><button data-cm="${i}" ${i===S.cats.length-1?'disabled':''} aria-label="下へ" style="padding:6px 8px">▼</button><button data-cd="${i}" aria-label="削除" style="padding:6px 8px">×</button></span></div>`).join('')}<button class="sec" id="cadd">区分を追加</button><div id="cm" class="mut" style="margin-top:6px"></div></div>
 <div class="card"><h2>固定費（チェックした項目を固定費計に含めます）</h2>${S.fixed.map((f,i)=>`<div class="fx"><input data-fn="${i}" value="${esc(f.n)}"><input data-fa="${i}" inputmode="text" value="${f.a}"><input type="checkbox" data-fo="${i}" ${f.on?'checked':''} aria-label="計に含める"><button data-fdel="${i}" aria-label="削除">×</button></div>`).join('')}<button class="sec" id="fadd">固定費を追加</button><div class="mut" style="margin-top:6px">金額は 51000/6 のような式も入力できます。</div></div>
 <div class="card"><h2>支払い方法</h2>${S.pays.map((p,i)=>`<div class="fx" style="grid-template-columns:120px 1fr 32px"><select class="sec" data-pt="${i}">${tyOpt(ty(p))}</select><input data-pn="${i}" list="pcl3" value="${esc(p.n)}"><button data-pdel="${i}" aria-label="削除">×</button></div>`).join('')}<datalist id="pcl3">${[...PRESET.card,...PRESET.code].map(n=>`<option value="${n}">`).join('')}</datalist><button class="sec" id="padd">支払い方法を追加</button><div class="mut" style="margin-top:6px">種類を選び、会社名は候補から選ぶか自由に入力できます。</div></div>
-${geminiSettingsCard()}<div class="card"><h2>バックアップ</h2><div class="mut" style="margin-bottom:8px">データはこの端末の中だけに保存されています。ときどき「ファイルに保存」でバックアップを残してください。</div><textarea id="bk" placeholder="復元するときはここに貼り付け"></textarea><div class="row" style="margin-top:8px"><button class="sec" id="bkc">コピー</button><button class="sec" id="bkr">貼り付けから復元</button></div><div class="row" style="margin-top:8px"><button class="sec" id="bkf">ファイルに保存</button><label class="sec" style="position:relative;overflow:hidden;text-align:center">ファイルから読み込む<input type="file" id="bki" accept=".json,application/json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0"></label></div><div id="bkm" class="mut" style="margin-top:6px"></div></div>`}
+${geminiSettingsCard()}${recordsCard()}<div class="card"><h2>バックアップ</h2><div class="mut" style="margin-bottom:8px">データはこの端末の中だけに保存されています。ときどき「ファイルに保存」でバックアップを残してください。</div><textarea id="bk" placeholder="復元するときはここに貼り付け"></textarea><div class="row" style="margin-top:8px"><button class="sec" id="bkc">コピー</button><button class="sec" id="bkr">貼り付けから復元</button></div><div class="row" style="margin-top:8px"><button class="sec" id="bkf">ファイルに保存</button><label class="sec" style="position:relative;overflow:hidden;text-align:center">ファイルから読み込む<input type="file" id="bki" accept=".json,application/json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0"></label></div><div id="bkm" class="mut" style="margin-top:6px"></div></div>`}
 function render(){
 syncCats();$('#ttl').textContent=title();
 document.querySelectorAll('.tabs button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.t===tab)||0);
@@ -247,6 +247,8 @@ else{b.dataset.armed=1;b.textContent='削除？';b.style.color='var(--neg)';setT
 $('#v-mo').onchange=e=>{const k=e.target.dataset.m;if(k){S.months[ym]=Object.assign({},S.months[ym],{[k]:+e.target.value||0});save();renderMonth()}};
 $('#v-mo').onclick=e=>{if(e.target.id==='print'){try{window.print()}catch(x){}}else if(e.target.id==='pdf')savePdf()};
 $('#v-se').onchange=e=>{const t=e.target,d=t.dataset;if(t.id==='bki'){impFile(t.files[0]);t.value='';return}
+if(t.id==='recfile'){const f=t.files[0];t.value='';if(f)readRecordsFile(f);return}
+if(d.rec!==undefined){if(recImp)recImp[d.rec].on=t.checked;drawRecordsPreview();return}
 if(d.ck!==undefined){catCode(+d.ck,t.value);return}
 if(d.cn!==undefined){const nm=t.value.trim();if(nm)S.cats[d.cn][1]=nm;else t.value=S.cats[d.cn][1];save();return}
 if(d.b){S.budgets[d.b]=+t.value||0}
@@ -267,6 +269,9 @@ else if(t.dataset.pdel!==undefined){const id=S.pays[+t.dataset.pdel].id;S.pays.s
 else if(t.id==='padd'){S.pays.push({id:'p'+Date.now().toString(36),n:'新しい支払い方法',t:'card'});save();renderSet()}
 else if(t.id==='gemsave'){const x=$('#gemkey'),v=x.value.trim();try{if(v)localStorage.setItem(GEMINI_KEY_STORAGE,v);else localStorage.removeItem(GEMINI_KEY_STORAGE);const m=$('#gemsetmsg');if(m)m.textContent=v?'保存しました。入力画面で自動読み取りを使えます。':'削除しました。';refreshGeminiKeyNotice()}catch(e){const m=$('#gemsetmsg');if(m)m.textContent='保存できませんでした。ブラウザの設定を確認してください。'}}
 else if(t.id==='gemclear'){try{localStorage.removeItem(GEMINI_KEY_STORAGE)}catch(e){}const x=$('#gemkey');if(x)x.value='';const m=$('#gemsetmsg');if(m)m.textContent='削除しました。';refreshGeminiKeyNotice()}
+else if(t.id==='recpaste'){const v=$('#recjson').value;if(!v.trim()){recmsg('JSONを貼り付けてから押してください。');return}showRecordsPreview(parseEntriesReply(v))}
+else if(t.id==='recok'){confirmRecordsImport()}
+else if(t.id==='reccancel'){recImp=null;drawRecordsPreview();recmsg('取り込みをやめました。')}
 else if(t.id==='bkf'){saveBlob('家計守バックアップ_'+todayS+'.json',new Blob([backupJson()],{type:'application/json'}))}
 else if(t.id==='hoff'){const n0=S.entries.length;S.entries=S.entries.filter(x=>!String(x.id).startsWith('h2024-'));save();$('#hm').textContent=(n0-S.entries.length)+'件を取り消しました。'}
 else if(t.id==='hon'){S.hm=[];autoImp2();$('#hm').textContent='反映しました。'}
@@ -288,8 +293,56 @@ function geminiKey(){try{return (localStorage.getItem(GEMINI_KEY_STORAGE)||'').t
 function stripSecrets(o){if(o&&typeof o==='object'){delete o.geminiApiKey;delete o.gemini_api_key;delete o.apiKey;delete o[GEMINI_KEY_STORAGE]}return o}
 function backupJson(){return JSON.stringify(stripSecrets(JSON.parse(JSON.stringify(S))))}
 function geminiSettingsCard(){const has=!!geminiKey();return `<div class="card"><h2>Gemini APIキー</h2><div class="mut" style="margin-bottom:8px">レシートの自動読み取りに使います。キーはこの端末の中だけに保存され、バックアップにも含まれません。取得は <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> から。無料枠で使えます。</div><input type="password" id="gemkey" value="${esc(geminiKey())}" placeholder="APIキーを入力" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="row" style="margin-top:8px"><button class="sec" id="gemsave">保存</button><button class="sec" id="gemclear">削除</button></div><div id="gemsetmsg" class="mut" style="margin-top:6px">${has?'保存済みです。自動読み取りを使えます。':'未保存です。保存すると自動読み取りを使えます。'}</div></div>`}
+const RECORD_PROMPT=()=>`添付は家計簿の入力記録（月ごとの明細一覧）です。全ページの全明細を読み取り、JSONだけを出力してください（説明文やコードブロックは不要）。
+形式: {"entries":[{"date":"YYYY-MM-DD","name":"品目名","amount":円(整数),"cat":"区分","pay":"cash"|"card"|"code"|"gift"|null,"company":"決済名"またはnull}]}
+区分は明細の左端の1文字をそのまま使う: ${CATS.map(c=>c[0]+'='+c[1]).join('、')}。
+日付は、その明細が属する日付ヘッダー（例：2026/10/2（金））の日付にする。日付ヘッダーの「計」行・月合計・件数の行は明細に含めない。ページ下端で切れて見える行も漏らさず含める。品目名は表示どおり正確に（型番・数量・注記も含める）。金額は表示どおりの整数。
+支払い表示がある明細は、決済名をcompanyに入れ、payは次の基準で選ぶ: 現金=cash、AEON Pay・イオンカード等のクレジットカード=card、PayPay・バーコード決済=code、WAON・クオ・カード・ギフトカード・商品券=gift。支払い表示がない明細はpayとcompanyをどちらもnullにする。`;
+let recImp=null;
+const recmsg=t=>{const x=$('#recmsg');if(x)x.textContent=t};
+function recordsCard(){return `<div class="card"><h2>記録PDFを取り込む</h2><div class="mut" style="margin-bottom:8px">過去の入力記録PDF（画像・JSONも可）を選ぶと、Geminiで全明細を読み取り、確認してから取り込めます。既にある記録（同じ日付・品目・金額）は重複しません。</div><label class="sec" style="position:relative;overflow:hidden;text-align:center;display:block">PDF・画像・JSONを選ぶ<input type="file" id="recfile" accept=".pdf,image/*,.json,application/json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0"></label><textarea id="recjson" placeholder="JSONを貼り付けても取り込めます" style="margin-top:8px"></textarea><button class="sec" id="recpaste" style="width:100%;margin-top:8px">貼り付けから確認</button><div id="recmsg" class="mut" style="margin-top:6px"></div><div id="recprev">${recordsPreviewHtml()}</div></div>`}
+function recordsPreviewHtml(){if(!recImp||!recImp.length)return'';
+const L=recImp.filter(e=>e.on),tot=L.reduce((s,e)=>s+e.amount,0),ds=recImp.map(e=>e.date).sort();
+const plan=planRecordImport(L,S.entries);
+return `<div class="mut" style="margin:10px 0 6px">読み取り結果 ${recImp.length}件・選択中 ${L.length}件・合計 ${yen(tot)}円・${ds[0]}〜${ds[ds.length-1]}${plan.skip.length?'（うち既存と重複する'+plan.skip.length+'件は取り込み時に除きます）':''}。件数・合計がPDFの表記と合うか確認してください。</div><div style="max-height:320px;overflow:auto;border:1px solid var(--line,#444);border-radius:8px;padding:4px 8px">${recImp.map((e,k)=>`<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" data-rec="${k}" ${e.on?'checked':''}><span style="flex:1">${e.date.slice(5).replace('-','/')} ${esc(e.cat||'')} ${esc(e.name)}${e.company?' <small class="mut">'+esc(e.company)+'</small>':''}</span><b>${yen(e.amount)}</b></label>`).join('')}</div><button class="primary" id="recok" style="margin-top:10px">${plan.add.length}件を取り込む</button><button class="sec" id="reccancel" style="width:100%;margin-top:8px">やめる</button>`}
+function drawRecordsPreview(){const x=$('#recprev');if(x)x.innerHTML=recordsPreviewHtml()}
+function showRecordsPreview(list){if(!list||!list.length){recImp=null;drawRecordsPreview();recmsg('明細を読み取れませんでした。ファイルや貼り付け内容を確認してください。');return}
+recImp=list.map(e=>Object.assign({},e,{cat:CATS.some(c=>c[0]===e.cat)?e.cat:(CATS.some(c=>c[0]==='他')?'他':CATS[0][0]),on:true}));
+drawRecordsPreview();recmsg('読み取りました。内容を確認して「取り込む」を押してください。');
+const x=$('#recprev');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}
+function resolveRecordPay(e){const co=String(e.company||'').trim();
+if(!co&&!e.pay)return'';
+if(co){const p=S.pays.find(x=>x.n===co);if(p)return p.id}
+const t=e.pay||aiPay(co)||'code',n=co||TY[t];
+let p=S.pays.find(x=>x.n===n&&ty(x)===t);
+if(!p){p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:n,t:t};S.pays.push(p)}
+return p.id}
+function confirmRecordsImport(){if(!recImp)return;
+const L=recImp.filter(e=>e.on);if(!L.length){recmsg('取り込む明細が選ばれていません。');return}
+const plan=planRecordImport(L,S.entries);
+const byDate={};plan.add.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e)});
+Object.keys(byDate).sort().forEach(d=>{byDate[d].slice().reverse().forEach((e,k)=>{S.entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)+k,d:e.date,c:e.cat,n:e.name,a:e.amount,e:String(e.amount),p:resolveRecordPay(e)})})});
+recImp=null;save();renderSet();
+recmsg(plan.add.length+'件を取り込みました。'+(plan.skip.length?'既存と重複する'+plan.skip.length+'件は除きました。':'')+'入力画面で月を切り替えて確認できます。')}
+async function readRecordsFile(f){
+if(/\.json$/i.test(f.name||'')||/json/i.test(f.type||'')){try{showRecordsPreview(parseEntriesReply(await f.text()))}catch(e){recmsg('JSONを読み取れませんでした。ファイルを確認してください。')}return}
+const key=geminiKey();if(!key){recmsg('記録PDFの読み取りにはGemini APIキーが必要です。上の欄でキーを保存してください。');goGeminiSettings();return}
+if(isPdfFile(f)){const pe=geminiPdfError(f);if(pe){recmsg(pe);return}}
+recmsg('読み取り中…（明細が多いと少し時間がかかります）');
+let timer=null;
+try{const img=isPdfFile(f)?await geminiPdf(f):await geminiImage(f,2400);
+const ctl=('AbortController' in window)?new AbortController():null;if(ctl)timer=setTimeout(()=>ctl.abort(),180000);
+const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(buildGeminiRequest(RECORD_PROMPT(),img.base64,img.mimeType,32768)),signal:ctl?ctl.signal:undefined});
+let data=null;try{data=await res.json()}catch(e){}
+if(!res.ok){recmsg(geminiErrorMessage(res.status));return}
+const txt=geminiResponseText(data);if(!txt){recmsg('読み取れませんでした。回答が空でした。もう一度試してください。');return}
+const list=parseEntriesReply(txt);
+if(!list){const x=$('#recjson');if(x)x.value=txt;recmsg('回答を取り込めませんでした。下の欄に入れたので、内容を確認してください。');return}
+showRecordsPreview(list)}
+catch(e){recmsg(e&&e.name==='AbortError'?'読み取りが時間切れになりました。通信状態を確認して、もう一度試してください。':'読み取れませんでした。通信状態を確認して、もう一度試してください。')}
+finally{if(timer)clearTimeout(timer)}}
 /*GEMINI-START*/
-function buildGeminiRequest(prompt,base64,mimeType){return{contents:[{role:'user',parts:[{text:String(prompt)},{inline_data:{mime_type:mimeType||'image/jpeg',data:String(base64)}}]}],generationConfig:{temperature:0.1,responseMimeType:'application/json'}}}
+function buildGeminiRequest(prompt,base64,mimeType,maxTokens){const gc={temperature:0.1,responseMimeType:'application/json'};if(maxTokens)gc.maxOutputTokens=maxTokens;return{contents:[{role:'user',parts:[{text:String(prompt)},{inline_data:{mime_type:mimeType||'image/jpeg',data:String(base64)}}]}],generationConfig:gc}}
 function geminiResponseText(data){const c=data&&Array.isArray(data.candidates)?data.candidates[0]:null;const parts=c&&c.content&&Array.isArray(c.content.parts)?c.content.parts:[];return parts.map(p=>p&&typeof p.text==='string'?p.text:'').join('').trim()}
 function geminiErrorMessage(status){if(status===400||status===403)return '読み取れませんでした。APIキーが正しくない可能性があります。設定画面でキーを確認してください。';if(status===429)return '読み取れませんでした。無料枠の上限に達した可能性があります。時間を置くか、「AIチャットへ送る」方法を使ってください。';if(status===503)return '読み取れませんでした。Geminiが混み合っている可能性があります。少し待ってからもう一度試すか、「AIチャットへ送る」方法を使ってください。';return '読み取れませんでした（エラー '+status+'）。時間をおいてもう一度試すか、「AIチャットへ送る」方法を使ってください。'}
 /*GEMINI-END*/
@@ -300,7 +353,7 @@ function isPdfFile(f){return /pdf/i.test((f&&f.type)||'')||/\.pdf$/i.test((f&&f.
 function geminiPdfError(f){return f&&f.size>GEMINI_PDF_MAX?'PDFが大きすぎます（15MBまで）。小さいPDFを選ぶか、写真で撮ってください。':null}
 function bytesToBase64(buf){let bin='';for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(bin)}
 async function geminiPdf(f){return{base64:bytesToBase64(new Uint8Array(await f.arrayBuffer())),mimeType:'application/pdf'}}
-async function geminiImage(f){const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();const blob=await new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(new Error('image')),'image/jpeg',.85));return{base64:bytesToBase64(new Uint8Array(await blob.arrayBuffer())),mimeType:'image/jpeg'}}
+async function geminiImage(f,maxPx){const bm=await createImageBitmap(f),k=Math.min(1,(maxPx||1600)/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();const blob=await new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(new Error('image')),'image/jpeg',.85));return{base64:bytesToBase64(new Uint8Array(await blob.arrayBuffer())),mimeType:'image/jpeg'}}
 async function readReceiptWithGemini(f){const key=geminiKey();if(!key){gemmsg('自動読み取りにはGemini APIキーが必要です。設定画面でキーを保存してください。');goGeminiSettings();return}
 if(isPdfFile(f)){const pe=geminiPdfError(f);if(pe){gemmsg(pe);return}}
 $('#rv').hidden=true;rc=null;gemmsg('読み取り中…');
@@ -338,7 +391,7 @@ const d0=L[0].d||r.date;ym=d0.slice(0,7);date=d0;$('#d').value=date;rc=null;$('#
 /*AI-PARSE-START*/
 function aiNum(v){if(typeof v==='number')return v;const t=String(v==null?'':v).normalize('NFKC').replace(/[,、\s]/g,'').replace(/^[¥￥]/,'').replace(/円$/,'');const n=parseFloat(t);return Number.isFinite(n)?n:NaN}
 function aiDate(v){const t=String(v==null?'':v).normalize('NFKC').trim();let m=t.match(/(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})/);if(m)return m[1]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[3]).padStart(2,'0');m=t.match(/^(\d{1,2})[-/月](\d{1,2})日?$/);if(m)return new Date().getFullYear()+'-'+String(+m[1]).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0');return null}
-function aiPay(v){const t=String(v==null?'':v).normalize('NFKC').trim();if(!t||t==='null')return null;if(['cash','card','code','gift'].includes(t))return t;if(/現金/.test(t))return 'cash';if(/商品券|ギフト/.test(t))return 'gift';if(/クレジット|カード/.test(t))return 'card';if(/pay|ペイ|バーコード|QR|電子マネー|コード決済/i.test(t))return 'code';return null}
+function aiPay(v){const t=String(v==null?'':v).normalize('NFKC').trim();if(!t||t==='null')return null;if(['cash','card','code','gift'].includes(t))return t;if(/現金/.test(t))return 'cash';if(/商品券|ギフト|WAON|クオ/.test(t))return 'gift';if(/AEON Pay|イオンカード|クレジット|カード/i.test(t))return 'card';if(/pay|ペイ|バーコード|QR|電子マネー|コード決済/i.test(t))return 'code';return null}
 function aiBalanced(t,st){let depth=0,inStr=false,esc=false;for(let i=st;i<t.length;i++){const c=t[i];if(inStr){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')inStr=false;continue}if(c==='"')inStr=true;else if(c==='{'||c==='[')depth++;else if(c==='}'||c===']'){depth--;if(depth===0)return t.slice(st,i+1)}}return null}
 function aiTryParse(t){try{return JSON.parse(t)}catch(e){}const r=t.replace(/“|”/g,'"').replace(/‘|’/g,"'").replace(/,\s*([}\]])/g,'$1').replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:/g,'$1"$2":');try{return JSON.parse(r)}catch(e){return undefined}}
 function parseAiReply(text){
@@ -360,6 +413,28 @@ items.push({name:name,amount:amount,cat:cat||undefined})}
 const valid=items.filter(i=>i.amount>0);
 if(!valid.length)return null;
 return{date:aiDate(obj.date||obj.d||obj['日付']),store:String(obj.store||obj.shop||obj['店名']||'').trim(),items:valid,pay:aiPay(obj.pay||obj['支払い方法']||obj['支払方法']),company:String(obj.company||obj['会社']||obj['決済名']||'').trim()||null}}
+function parseEntriesReply(text){
+let t=String(text==null?'':text).normalize('NFKC');
+t=t.replace(/```[a-zA-Z]*/g,'').replace(/```/g,'');
+let obj=undefined;
+for(let i=0;i<t.length&&obj===undefined;i++){if(t[i]==='{'||t[i]==='['){const cand=aiBalanced(t,i);if(cand){const v=aiTryParse(cand);if(v&&(Array.isArray(v)||Array.isArray(v.entries)||Array.isArray(v.items)))obj=v}}}
+if(obj===undefined)return null;
+const raw=Array.isArray(obj)?obj:(Array.isArray(obj.entries)?obj.entries:obj.items);
+const out=[];
+for(const it of raw){if(!it||typeof it!=='object')continue;
+const date=aiDate(it.date||it.d||it['日付']);
+const name=String(it.name||it.n||it['品目']||it['品名']||'').trim();
+const amount=Math.round(aiNum(it.amount!=null?it.amount:(it.a!=null?it.a:(it['金額']!=null?it['金額']:it['価格']))));
+if(!date||!name||!Number.isFinite(amount)||amount<=0)continue;
+const cat=String(it.cat||it.c||it['区分']||'').trim().charAt(0);
+const company=String(it.company||it['会社']||it['決済名']||'').trim()||null;
+out.push({date:date,name:name,amount:amount,cat:cat||undefined,pay:aiPay(it.pay||it['支払い方法']||it['支払方法'])||aiPay(company),company:company})}
+return out.length?out:null}
+function planRecordImport(entries,existing){
+const cnt={};(existing||[]).forEach(x=>{const k=x.d+'|'+x.n+'|'+x.a;cnt[k]=(cnt[k]||0)+1});
+const add=[],skip=[];
+(entries||[]).forEach(e=>{const k=e.date+'|'+e.name+'|'+e.amount;if(cnt[k]>0){cnt[k]--;skip.push(e)}else add.push(e)});
+return{add:add,skip:skip}}
 /*AI-PARSE-END*/
 const aimsg=t=>{$('#aimsg').textContent=t};
 async function copyPrompt(){const txt=PROMPT();
