@@ -185,7 +185,7 @@ function startEdit(id){const x=S.entries.find(z=>z.id===id);if(!x)return;editId=
 $('#cancel').onclick=()=>{stopEdit();$('#n').value='';$('#a').value='';msg('')};
 function renderCats(){$('#cats').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${cat===c[0]}"><b>${c[0]}</b><span>${c[1]}</span></button>`).join('')}
 function renderList(){
-const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)),q=nz($('#q').value||'').trim(),es=S.entries.filter(e=>q?nz(e.n+' '+(pn(e.p)||'')).includes(q):e.d.startsWith(ym)),days={};
+const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)),q=nz($('#q').value||'').trim(),es=S.entries.filter(e=>q?nz(e.n+' '+(e.c||'')+' '+((CATS.find(c=>c[0]===e.c)||[])[1]||'')+' '+(pn(e.p)||'')+' '+(e.d||'')).includes(q):e.d.startsWith(ym)),days={};
 es.forEach(e=>(days[e.d]=days[e.d]||[]).push(e));
 const ds=Object.keys(days).sort().reverse();
 $('#list').innerHTML=(q&&es.length?'<div class="mut" style="margin:4px 2px">'+es.length+'件・合計 '+yen(es.reduce((s,x)=>s+x.a,0))+'円（全期間）</div>':'')+(ds.length?ds.map(d=>{const L=days[d].slice().reverse(),w='日月火水木金土'[new Date(d+'T00:00:00').getDay()];
@@ -720,7 +720,7 @@ pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',12,12,w,h);
 await dl.save({filename:'家計守_'+ym+'.pdf',data:pdf.output('blob')});ps('保存しました。保存したPDFを開いて印刷してください。')}
 catch(x){ps(x&&x.code==='declined'?'':'PDFを作成できませんでした。少し待ってからもう一度お試しください。')}
 b.disabled=false;b.textContent=t}
-function curList(){const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)),q=nz($('#q').value||'').trim();return{q,es:S.entries.filter(e=>q?nz(e.n+' '+(pn(e.p)||'')).includes(q):e.d.startsWith(ym))}}
+function curList(){const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)),q=nz($('#q').value||'').trim();return{q,es:S.entries.filter(e=>q?nz(e.n+' '+(e.c||'')+' '+((CATS.find(c=>c[0]===e.c)||[])[1]||'')+' '+(pn(e.p)||'')+' '+(e.d||'')).includes(q):e.d.startsWith(ym))}}
 async function saveListPdf(){const b=$('#lpdf'),ls=t=>{$('#ls').textContent=t};if(!dl)return;const{q,es}=curList();if(!es.length){ls('PDFにする記録がありません。');return}
 b.disabled=true;const t0=b.textContent;b.textContent='PDFを作成中…';ls('');
 try{if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
