@@ -231,7 +231,7 @@ function renderSet(){
 const ID=impData();$('#v-se').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 12px"><div style="flex:1"><div style="font-weight:700">使い方</div><div class="mut" style="font-size:13px">初めての方はこちら</div></div><a class="sec" href="guide.html" target="_blank" rel="noopener" style="text-decoration:none;font-weight:700;white-space:nowrap">開く ›</a></div>`+imp2Card()+(ID.length?`<div class="card"><h2>過去データの取り込み</h2><div class="mut" style="margin-bottom:8px">Excelの家計簿（2025年12月〜2026年10月）の記録${ID.length}件を取り込めます。取り込み済みの記録は重複しません。</div><button class="sec" id="impb" style="width:100%">取り込む</button><div id="impm" class="mut" style="margin-top:6px"></div></div>`:'')+`<div class="card"><h2>変動費の区分</h2><div class="mut" style="margin-bottom:8px">記号（1〜2文字）・名前・月の予算を自由に変えられます。記号を変えると、過去の記録もまとめて変わります。</div>${S.cats.map((c,i)=>`<div class="fx" style="grid-template-columns:40px 1fr 72px 100px"><input data-ck="${i}" value="${esc(c[0])}" maxlength="2" style="text-align:center"><input data-cn="${i}" value="${esc(c[1])}"><input data-b="${esc(c[0])}" inputmode="numeric" value="${S.budgets[c[0]]||0}"><span style="display:flex;justify-content:flex-end"><button data-cu="${i}" ${i===0?'disabled':''} aria-label="上へ" style="padding:6px 8px">▲</button><button data-cm="${i}" ${i===S.cats.length-1?'disabled':''} aria-label="下へ" style="padding:6px 8px">▼</button><button data-cd="${i}" aria-label="削除" style="padding:6px 8px">×</button></span></div>`).join('')}<button class="sec" id="cadd">区分を追加</button><div id="cm" class="mut" style="margin-top:6px"></div></div>
 <div class="card"><h2>固定費（チェックした項目を固定費計に含めます）</h2>${S.fixed.map((f,i)=>`<div class="fx"><input data-fn="${i}" value="${esc(f.n)}"><input data-fa="${i}" inputmode="text" value="${f.a}"><input type="checkbox" data-fo="${i}" ${f.on?'checked':''} aria-label="計に含める"><button data-fdel="${i}" aria-label="削除">×</button></div>`).join('')}<button class="sec" id="fadd">固定費を追加</button><div class="mut" style="margin-top:6px">金額は 51000/6 のような式も入力できます。</div></div>
 <div class="card"><h2>支払い方法</h2>${S.pays.map((p,i)=>`<div class="fx" style="grid-template-columns:120px 1fr 32px"><select class="sec" data-pt="${i}">${tyOpt(ty(p))}</select><input data-pn="${i}" list="pcl3" value="${esc(p.n)}"><button data-pdel="${i}" aria-label="削除">×</button></div>`).join('')}<datalist id="pcl3">${[...PRESET.card,...PRESET.code].map(n=>`<option value="${n}">`).join('')}</datalist><button class="sec" id="padd">支払い方法を追加</button><div class="mut" style="margin-top:6px">種類を選び、会社名は候補から選ぶか自由に入力できます。</div></div>
-${geminiSettingsCard()}${recordsCard()}<div class="card"><h2>バックアップ</h2><div class="mut" style="margin-bottom:8px">データはこの端末の中だけに保存されています。ときどき「ファイルに保存」でバックアップを残してください。</div><textarea id="bk" placeholder="復元するときはここに貼り付け"></textarea><div class="row" style="margin-top:8px"><button class="sec" id="bkc">コピー</button><button class="sec" id="bkr">貼り付けから復元</button></div><div class="row" style="margin-top:8px"><button class="sec" id="bkf">ファイルに保存</button><label class="sec" style="position:relative;overflow:hidden;text-align:center">ファイルから読み込む<input type="file" id="bki" accept=".json,application/json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0"></label></div><div id="bkm" class="mut" style="margin-top:6px"></div></div><div class="card"><h2>バージョン</h2><div class="mut" style="margin-bottom:8px">現在の版：2026-12-19c<br>アップロードしたのに画面が古いままのときは、下のボタンで開き直してください。家計データと保存したキーは消えません。</div><button class="sec" id="appupdate" style="width:100%">最新版を確認して開き直す</button><div id="appupdatem" class="mut" style="margin-top:6px"></div></div>`}
+${geminiSettingsCard()}${recordsCard()}<div class="card"><h2>バックアップ</h2><div class="mut" style="margin-bottom:8px">データはこの端末の中だけに保存されています。ときどき「ファイルに保存」でバックアップを残してください。</div><textarea id="bk" placeholder="復元するときはここに貼り付け"></textarea><div class="row" style="margin-top:8px"><button class="sec" id="bkc">コピー</button><button class="sec" id="bkr">貼り付けから復元</button></div><div class="row" style="margin-top:8px"><button class="sec" id="bkf">ファイルに保存</button><label class="sec" style="position:relative;overflow:hidden;text-align:center">ファイルから読み込む<input type="file" id="bki" accept=".json,application/json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0"></label></div><div id="bkm" class="mut" style="margin-top:6px"></div></div><div class="card"><h2>バージョン</h2><div class="mut" style="margin-bottom:8px">現在の版：2026-12-23a<br>アップロードしたのに画面が古いままのときは、下のボタンで開き直してください。家計データと保存したキーは消えません。</div><button class="sec" id="appupdate" style="width:100%">最新版を確認して開き直す</button><div id="appupdatem" class="mut" style="margin-top:6px"></div></div>`}
 async function forceAppUpdate(){const m=$('#appupdatem');if(m)m.textContent='最新版を確認しています…';try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(e){}const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
 function render(){
 syncCats();$('#ttl').textContent=title();
@@ -298,9 +298,9 @@ window.addEventListener('beforeprint',()=>{tab='mo';render()});
 let rc=null,smp=null;const rs=t=>{$('#rs').textContent=t};
 async function shrink(f){const bm=await createImageBitmap(f),k=Math.min(1,1800/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(new Error('x')),'image/jpeg',quality||.85))}
 const PROMPT=()=>`添付はレシートの写真です。内容を読み取り、JSONだけを出力してください（説明文やコードブロックは不要）。
-形式: {"date":"YYYY-MM-DD"またはnull,"store":"店名","items":[{"name":"品目名","amount":税込の円(整数),"cat":"区分"}],"pay":"cash"|"card"|"code"|"gift"|null,"company":"カード会社や決済名"またはnull}
+形式: {"date":"YYYY-MM-DD"またはnull,"store":"店名","items":[{"name":"品目名","amount":表示どおりの円(整数),"cat":"区分","rate":税率の数値またはnull,"taxIncluded":true|false|null}],"total":レシートの合計金額またはnull,"subtotal":小計またはnull,"taxes":[{"rate":税率の数値,"amount":その税率の税額}],"taxExcluded":true|false|null,"pay":"cash"|"card"|"code"|"gift"|null,"company":"カード会社や決済名"またはnull}
 区分は次の1文字から選ぶ: ${CATS.map(c=>c[0]+'='+c[1]).join('、')}。
-金額は税込の整数。値引き行は対象の品目から差し引く。税抜表示の場合は表示された税率で税込にし、品目の合計がレシートの合計と一致するようにする。数量が複数ある品目は単価×数量の税込合計をamountにする。小計・合計・税額・お釣り・支払いの行は品目に含めない。読み取れない行は含めない。日付が読めなければdateはnull、店名が読めなければstoreは空文字、支払い方法が読めなければpayとcompanyはnullにする。今日は${todayS}で、年が書かれていなければ今年とする。`;
+amountはレシートの表示どおりにする。税抜表示の品目は税抜のまま、税込表示の品目は税込のまま書き、自分で税込計算や按分をしない（税の配分はアプリ側で行う）。rateはその品目にかかる消費税率（例: 8、10）。軽減税率の印（※や軽など）が付いた品目は8、それ以外は表示や税額の内訳から判断し、分からなければnull。taxIncludedはその品目の金額が税込表示ならtrue、税抜表示ならfalse、分からなければnull。taxExcludedはレシート全体が外税・税抜表示ならtrue、内税・税込表示ならfalse、分からなければnull。totalは最終的な合計金額、subtotalは税抜の小計、taxesは税率ごとの税額（例:「8%対象 1,000円 税額80円」「外税10% 55円」）を読み取れた分だけ入れる。値引き行は対象の品目から差し引く。数量が複数ある品目は単価×数量の合計を表示どおりamountにする。小計・合計・税額・お釣り・支払いの行は品目に含めない。読み取れない行は含めない。日付が読めなければdateはnull、店名が読めなければstoreは空文字、支払い方法が読めなければpayとcompanyはnullにする。今日は${todayS}で、年が書かれていなければ今年とする。`;
 
 const GEMINI_MODEL='gemini-3.6-flash';
 const GEMINI_KEY_STORAGE='kakeimori-gemini-api-key-v1';
@@ -397,7 +397,7 @@ catch(e){gemmsg(e&&e.status?geminiErrorMessage(e.status):e&&e.name==='AbortError
 finally{if(tick)clearInterval(tick)}}
 function payOpts(r){return '<option value="">支払い方法なし</option>'+S.pays.map(p=>`<option value="${esc(p.id)}" ${r.pay===p.id?'selected':''}>${esc(pn(p.id))}</option>`).join('')+(r.newType?`<option value="new" ${r.pay==='new'?'selected':''}>${esc(r.co)}（新規登録）</option>`:'')}
 function drawDraft(){const r=rc,L=r.items.filter(i=>i.on),tot=L.reduce((s,i)=>s+i.a,0);
-$('#rv').innerHTML=`<div class="mut" style="margin-bottom:8px">読み取り結果${r.store?'：'+esc(r.store):''}。確認・修正してから登録してください。</div>
+$('#rv').innerHTML=`<div class="mut" style="margin-bottom:8px">読み取り結果${r.store?'：'+esc(r.store):''}。確認・修正してから登録してください。${r.note?'<br>'+esc(r.note):''}</div>
 <div class="row"><input type="date" data-rd value="${r.date}"><select class="sec" data-rp>${payOpts(r)}</select></div>
 <div style="margin-top:8px">${r.items.map((i,k)=>`<div class="fx" style="grid-template-columns:24px 56px 1fr 78px"><input type="checkbox" data-ri="${k}" ${i.on?'checked':''}><select class="sec" data-rc="${k}" style="padding:8px 4px">${CATS.map(c=>`<option value="${esc(c[0])}" ${c[0]===i.c?'selected':''}>${esc(c[0])}</option>`).join('')}</select><input data-rn="${k}" value="${esc(i.n)}"><input data-ra="${k}" inputmode="numeric" value="${i.a}">${i.d?`<input type="date" data-rdi="${k}" value="${i.d}" style="grid-column:2/-1;padding:4px 8px">`:''}</div>`).join('')}</div>
 <div class="sum"><span>登録する合計</span><b>${yen(tot)}</b></div>
@@ -408,7 +408,7 @@ if(!its.length){rs('品目を読み取れませんでした。レシート全体
 const co=String(d.company||'').trim();let py='',nt='';
 if(co){const p=S.pays.find(x=>x.n===co);if(p)py=p.id;else if(d.pay==='card'||d.pay==='code'){py='new';nt=d.pay}}
 if(!py&&d.pay){const p=S.pays.find(x=>ty(x)===d.pay);if(p)py=p.id}
-rc={date:/^\d{4}-\d\d-\d\d$/.test(d.date||'')?d.date:todayS,pay:py,newType:nt,co:co,store:String(d.store||''),items:its.map(i=>({n:String(i.name),a:Math.round(+i.amount),c:CATS.some(c=>c[0]===i.cat)?i.cat:(CATS.some(c=>c[0]==='他')?'他':CATS[0][0]),d:/^\d{4}-\d\d-\d\d$/.test(i.d||'')?i.d:'',on:true}))};
+rc={note:d.taxNote||'',date:/^\d{4}-\d\d-\d\d$/.test(d.date||'')?d.date:todayS,pay:py,newType:nt,co:co,store:String(d.store||''),items:its.map(i=>({n:String(i.name),a:Math.round(+i.amount),c:CATS.some(c=>c[0]===i.cat)?i.cat:(CATS.some(c=>c[0]==='他')?'他':CATS[0][0]),d:/^\d{4}-\d\d-\d\d$/.test(i.d||'')?i.d:'',on:true}))};
 rs('');drawDraft()}
 function regDraft(){const r=rc;let py=r.pay;const L=r.items.filter(i=>i.on&&i.a>0&&i.n.trim());if(!L.length)return;
 if(py==='new'){const p={id:'p'+Date.now().toString(36),n:r.co,t:r.newType};S.pays.push(p);py=p.id}
@@ -435,10 +435,38 @@ const amount=Math.round(aiNum(it.amount!=null?it.amount:(it.a!=null?it.a:(it['�
 if(!name||!Number.isFinite(amount)||amount===0)continue;
 if(amount<0){if(items.length)items[items.length-1].amount+=amount;continue}
 const cat=String(it.cat||it.c||it['区分']||'').trim().charAt(0);
-items.push({name:name,amount:amount,cat:cat||undefined})}
+const rate=aiNum(it.rate!=null?it.rate:it['税率']);
+items.push({name:name,amount:amount,cat:cat||undefined,rate:Number.isFinite(rate)&&rate>=0&&rate<=30?rate:null,taxIncluded:it.taxIncluded===true?true:it.taxIncluded===false?false:null})}
 const valid=items.filter(i=>i.amount>0);
 if(!valid.length)return null;
-return{date:aiDate(obj.date||obj.d||obj['日付']),store:String(obj.store||obj.shop||obj['店名']||'').trim(),items:valid,pay:aiPay(obj.pay||obj['支払い方法']||obj['支払方法']),company:String(obj.company||obj['会社']||obj['決済名']||'').trim()||null}}
+const taxes=(Array.isArray(obj.taxes)?obj.taxes:[]).map(t=>({rate:aiNum(t&&t.rate),amount:Math.round(aiNum(t&&t.amount))})).filter(t=>Number.isFinite(t.rate)&&Number.isFinite(t.amount)&&t.amount>0);
+const taxNote=allocateTax(valid,{total:Math.round(aiNum(obj.total!=null?obj.total:obj['合計'])),subtotal:Math.round(aiNum(obj.subtotal!=null?obj.subtotal:obj['小計'])),taxes:taxes,taxExcluded:obj.taxExcluded===true?true:obj.taxExcluded===false?false:null});
+return{date:aiDate(obj.date||obj.d||obj['日付']),store:String(obj.store||obj.shop||obj['店名']||'').trim(),items:valid,taxNote:taxNote,pay:aiPay(obj.pay||obj['支払い方法']||obj['支払方法']),company:String(obj.company||obj['会社']||obj['決済名']||'').trim()||null}}
+function allocateTax(items,info){
+const targets=items.filter(i=>i.taxIncluded!==true);
+const sumAll=items.reduce((s,i)=>s+i.amount,0);
+const sumT=targets.reduce((s,i)=>s+i.amount,0);
+if(!targets.length||sumT<=0)return '';
+const taxSum=info.taxes.reduce((s,t)=>s+t.amount,0);
+let extra=null,how='';
+if(Number.isFinite(info.total)&&info.total>sumAll&&info.total<=sumAll*1.12&&(info.taxExcluded===true||taxSum>0||targets.some(i=>i.taxIncluded===false))){
+  extra=info.total-sumAll;how='レシートの外税（合計−小計）を税率に応じて各品目に配分しました。'}
+else if(info.taxExcluded===true||targets.some(i=>i.taxIncluded===false)){
+  if(taxSum>0&&taxSum<=sumT*0.12){extra=taxSum;how='レシートの税額を税率に応じて各品目に配分しました。'}
+  else{
+    const rates=[...new Set(info.taxes.map(t=>t.rate))];
+    let est=0,known=true;
+    targets.forEach(i=>{const r=i.rate!=null?i.rate:(rates.length===1?rates[0]:null);if(r==null)known=false;else est+=i.amount*r/100});
+    if(known&&est>0){extra=Math.floor(est);how='税抜価格に税率を反映して税込にしました。'}}}
+if(extra==null||extra<=0)return '';
+const weights=targets.map(i=>{const r=i.rate!=null?i.rate:(info.taxes.length===1?info.taxes[0].rate:null);return r!=null&&r>0?i.amount*r:i.amount});
+const wsum=weights.reduce((s,w)=>s+w,0);
+if(wsum<=0)return '';
+const shares=targets.map((i,k)=>{const exact=extra*weights[k]/wsum;return{floor:Math.floor(exact),frac:exact-Math.floor(exact),k:k}});
+let rest=extra-shares.reduce((s,x)=>s+x.floor,0);
+shares.slice().sort((a,b)=>b.frac-a.frac).forEach(x=>{if(rest>0){x.floor++;rest--}});
+shares.forEach(x=>{targets[x.k].amount+=x.floor});
+return how}
 function parseEntriesReply(text){
 let t=String(text==null?'':text).normalize('NFKC');
 t=t.replace(/```[a-zA-Z]*/g,'').replace(/```/g,'');
